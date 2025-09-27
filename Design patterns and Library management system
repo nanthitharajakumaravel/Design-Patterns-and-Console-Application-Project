@@ -1,0 +1,696 @@
+"""
+This project demonstrates:
+1. Six design pattern implementations (2 behavioral, 2 creational, 2 structural)
+2. A console-based Library Management System using design patterns and SOLID principles
+"""
+
+# ==================== DESIGN PATTERNS IMPLEMENTATION ====================
+
+# ------------------- BEHAVIORAL PATTERNS -------------------
+
+# Observer Pattern - Weather Monitoring System
+class WeatherObserver:
+    """Observer interface for weather monitoring"""
+    def update(self, temperature, humidity, pressure):
+        pass
+
+class WeatherDisplay:
+    """Concrete observer for displaying current weather conditions"""
+    def update(self, temperature, humidity, pressure):
+        print(f"Current conditions: {temperature}°C and {humidity}% humidity")
+
+class WeatherStatistics:
+    """Concrete observer for displaying weather statistics"""
+    def __init__(self):
+        self.temperatures = []
+    
+    def update(self, temperature, humidity, pressure):
+        self.temperatures.append(temperature)
+        avg_temp = sum(self.temperatures) / len(self.temperatures)
+        max_temp = max(self.temperatures)
+        min_temp = min(self.temperatures)
+        print(f"Avg/Max/Min temperature = {avg_temp:.1f}/{max_temp}/{min_temp}")
+
+class WeatherStation:
+    """Subject class that manages observers and weather data"""
+    def __init__(self):
+        self.observers = []
+        self.temperature = 0
+        self.humidity = 0
+        self.pressure = 0
+    
+    def register_observer(self, observer):
+        if observer not in self.observers:
+            self.observers.append(observer)
+    
+    def remove_observer(self, observer):
+        if observer in self.observers:
+            self.observers.remove(observer)
+    
+    def notify_observers(self):
+        for observer in self.observers:
+            observer.update(self.temperature, self.humidity, self.pressure)
+    
+    def set_measurements(self, temperature, humidity, pressure):
+        self.temperature = temperature
+        self.humidity = humidity
+        self.pressure = pressure
+        self.notify_observers()
+
+def run_observer_demo():
+    """Demonstration of Observer Pattern"""
+    print("\n=== Observer Pattern Demonstration ===")
+    station = WeatherStation()
+    
+    display = WeatherDisplay()
+    stats = WeatherStatistics()
+    
+    station.register_observer(display)
+    station.register_observer(stats)
+    
+    station.set_measurements(25, 65, 1013)
+    station.set_measurements(27, 70, 1012)
+
+# Strategy Pattern - Payment Processing System
+class PaymentStrategy:
+    """Strategy interface for payment processing"""
+    def pay(self, amount):
+        pass
+
+class CreditCardPayment:
+    """Concrete strategy for credit card payments"""
+    def __init__(self, card_number, name):
+        self.card_number = card_number
+        self.name = name
+    
+    def pay(self, amount):
+        print(f"Paid ${amount} using Credit Card ending with {self.card_number[-4:]}")
+
+class PayPalPayment:
+    """Concrete strategy for PayPal payments"""
+    def __init__(self, email):
+        self.email = email
+    
+    def pay(self, amount):
+        print(f"Paid ${amount} using PayPal account {self.email}")
+
+class ShoppingCart:
+    """Context class that uses a payment strategy"""
+    def __init__(self):
+        self.items = []
+        self.payment_strategy = None
+    
+    def add_item(self, item, price):
+        self.items.append({"item": item, "price": price})
+    
+    def set_payment_strategy(self, payment_strategy):
+        self.payment_strategy = payment_strategy
+    
+    def checkout(self):
+        total = sum(item["price"] for item in self.items)
+        if self.payment_strategy:
+            self.payment_strategy.pay(total)
+        else:
+            raise Exception("Payment strategy not set")
+
+def run_strategy_demo():
+    """Demonstration of Strategy Pattern"""
+    print("\n=== Strategy Pattern Demonstration ===")
+    cart = ShoppingCart()
+    cart.add_item("Laptop", 1200)
+    cart.add_item("Headphones", 100)
+    
+    # Pay by Credit Card
+    cart.set_payment_strategy(CreditCardPayment("1234-5678-9012-3456", "John Doe"))
+    cart.checkout()
+    
+    # Pay by PayPal
+    cart.set_payment_strategy(PayPalPayment("john@example.com"))
+    cart.checkout()
+
+# ------------------- CREATIONAL PATTERNS -------------------
+
+# Singleton Pattern - Logger System
+class Logger:
+    """Singleton logger class"""
+    _instance = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(Logger, cls).__new__(cls)
+            cls._instance.log_file = "app.log"
+        return cls._instance
+    
+    def log(self, message):
+        with open(self.log_file, "a") as f:
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            f.write(f"[{timestamp}] {message}\n")
+
+def run_singleton_demo():
+    """Demonstration of Singleton Pattern"""
+    print("\n=== Singleton Pattern Demonstration ===")
+    logger1 = Logger()
+    logger2 = Logger()
+    
+    logger1.log("Application started")
+    logger2.log("User logged in")
+    
+    print(f"Are both loggers the same instance? {logger1 is logger2}")
+
+# Factory Method Pattern - Document Creation System
+class Document:
+    """Product interface for document creation"""
+    def create(self):
+        pass
+
+class PDFDocument:
+    """Concrete product for PDF documents"""
+    def create(self):
+        print("Creating PDF document with headers, footers, and formatting")
+
+class WordDocument:
+    """Concrete product for Word documents"""
+    def create(self):
+        print("Creating Word document with styles and templates")
+
+class DocumentCreator:
+    """Creator class with factory method"""
+    def factory_method(self):
+        pass
+    
+    def create_document(self):
+        document = self.factory_method()
+        document.create()
+        return document
+
+class PDFCreator(DocumentCreator):
+    """Concrete creator for PDF documents"""
+    def factory_method(self):
+        return PDFDocument()
+
+class WordCreator(DocumentCreator):
+    """Concrete creator for Word documents"""
+    def factory_method(self):
+        return WordDocument()
+
+def run_factory_demo():
+    """Demonstration of Factory Method Pattern"""
+    print("\n=== Factory Method Pattern Demonstration ===")
+    pdf_creator = PDFCreator()
+    word_creator = WordCreator()
+    
+    pdf_creator.create_document()
+    word_creator.create_document()
+
+# ------------------- STRUCTURAL PATTERNS -------------------
+
+# Adapter Pattern - Media Player System
+class MediaPlayer:
+    """Target interface for media player"""
+    def play(self, audio_type, file_name):
+        pass
+
+class AdvancedMediaPlayer:
+    """Adaptee interface for advanced media players"""
+    def play_vlc(self, file_name):
+        pass
+    
+    def play_mp4(self, file_name):
+        pass
+
+class VLCPlayer(AdvancedMediaPlayer):
+    """Concrete adaptee for VLC player"""
+    def play_vlc(self, file_name):
+        print(f"Playing vlc file: {file_name}")
+
+class MP4Player(AdvancedMediaPlayer):
+    """Concrete adaptee for MP4 player"""
+    def play_mp4(self, file_name):
+        print(f"Playing mp4 file: {file_name}")
+
+class MediaAdapter(MediaPlayer):
+    """Adapter class to make advanced players compatible with MediaPlayer"""
+    def __init__(self, audio_type):
+        if audio_type == "vlc":
+            self.advanced_player = VLCPlayer()
+        elif audio_type == "mp4":
+            self.advanced_player = MP4Player()
+    
+    def play(self, audio_type, file_name):
+        if audio_type == "vlc":
+            self.advanced_player.play_vlc(file_name)
+        elif audio_type == "mp4":
+            self.advanced_player.play_mp4(file_name)
+
+class AudioPlayer(MediaPlayer):
+    """Concrete target for audio player"""
+    def play(self, audio_type, file_name):
+        if audio_type in ["mp3", "wav"]:
+            print(f"Playing {audio_type} file: {file_name}")
+        elif audio_type in ["vlc", "mp4"]:
+            adapter = MediaAdapter(audio_type)
+            adapter.play(audio_type, file_name)
+        else:
+            print(f"Invalid media. {audio_type} format not supported")
+
+def run_adapter_demo():
+    """Demonstration of Adapter Pattern"""
+    print("\n=== Adapter Pattern Demonstration ===")
+    player = AudioPlayer()
+    
+    player.play("mp3", "song.mp3")
+    player.play("mp4", "video.mp4")
+    player.play("vlc", "movie.vlc")
+    player.play("avi", "video.avi")
+
+# Decorator Pattern - Coffee Shop System
+class Beverage:
+    """Component interface for beverages"""
+    def get_description(self):
+        return "Unknown Beverage"
+    
+    def cost(self):
+        return 0
+
+class Espresso(Beverage):
+    """Concrete component for espresso"""
+    def get_description(self):
+        return "Espresso"
+    
+    def cost(self):
+        return 1.99
+
+class HouseBlend(Beverage):
+    """Concrete component for house blend coffee"""
+    def get_description(self):
+        return "House Blend Coffee"
+    
+    def cost(self):
+        return 0.89
+
+class CondimentDecorator(Beverage):
+    """Decorator base class for condiments"""
+    def __init__(self, beverage):
+        self.beverage = beverage
+
+class Mocha(CondimentDecorator):
+    """Concrete decorator for mocha"""
+    def get_description(self):
+        return self.beverage.get_description() + ", Mocha"
+    
+    def cost(self):
+        return 0.20 + self.beverage.cost()
+
+class Whip(CondimentDecorator):
+    """Concrete decorator for whip"""
+    def get_description(self):
+        return self.beverage.get_description() + ", Whip"
+    
+    def cost(self):
+        return 0.10 + self.beverage.cost()
+
+def run_decorator_demo():
+    """Demonstration of Decorator Pattern"""
+    print("\n=== Decorator Pattern Demonstration ===")
+    beverage = Espresso()
+    print(f"{beverage.get_description()} ${beverage.cost():.2f}")
+    
+    beverage2 = HouseBlend()
+    beverage2 = Mocha(beverage2)
+    beverage2 = Whip(beverage2)
+    print(f"{beverage2.get_description()} ${beverage2.cost():.2f}")
+
+# ==================== LIBRARY MANAGEMENT SYSTEM ====================
+
+import json
+import os
+from datetime import datetime, timedelta
+
+# Singleton Pattern for Library
+class Library:
+    """Singleton class representing the library system"""
+    _instance = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(Library, cls).__new__(cls)
+            cls._instance.books = []
+            cls._instance.members = []
+            cls._instance.lent_books = []
+            cls._instance.observers = []
+            cls._instance.load_data()
+        return cls._instance
+    
+    def add_book(self, book):
+        self.books.append(book)
+        self.save_data()
+        self.notify_observers(f"New book added: {book.title}")
+    
+    def add_member(self, member):
+        self.members.append(member)
+        self.save_data()
+    
+    def lend_book(self, book_id, member_id, days=14):
+        book = next((b for b in self.books if b.book_id == book_id), None)
+        member = next((m for m in self.members if m.member_id == member_id), None)
+        
+        if not book:
+            print("Book not found")
+            return
+        
+        if not member:
+            print("Member not found")
+            return
+        
+        if not book.available:
+            print("Book is already lent")
+            return
+        
+        book.available = False
+        due_date = datetime.now() + timedelta(days=days)
+        self.lent_books.append({
+            "book_id": book_id,
+            "member_id": member_id,
+            "due_date": due_date
+        })
+        self.save_data()
+        print(f"Book lent to {member.name}. Due date: {due_date.strftime('%Y-%m-%d')}")
+    
+    def return_book(self, book_id):
+        for record in self.lent_books:
+            if record["book_id"] == book_id:
+                book = next((b for b in self.books if b.book_id == book_id), None)
+                if book:
+                    book.available = True
+                    due_date = record["due_date"]
+                    if datetime.now() > due_date:
+                        days_late = (datetime.now() - due_date).days
+                        fine = days_late * 0.50
+                        print(f"Book returned late. Fine: ${fine:.2f}")
+                    else:
+                        print("Book returned on time.")
+                    self.lent_books.remove(record)
+                    self.save_data()
+                    return
+        print("Return failed. Book not found in lent books.")
+    
+    def add_observer(self, observer):
+        self.observers.append(observer)
+    
+    def remove_observer(self, observer):
+        self.observers.remove(observer)
+    
+    def notify_observers(self, message):
+        for observer in self.observers:
+            observer.update(message)
+    
+    def generate_report(self, report_type):
+        report_factory = ReportFactory()
+        report = report_factory.create_report(report_type)
+        return report.generate(self)
+    
+    def save_data(self):
+        data = {
+            "books": [
+                {"book_id": b.book_id, "title": b.title, "author": b.author, "available": b.available}
+                for b in self.books
+            ],
+            "members": [
+                {"member_id": m.member_id, "name": m.name, "email": m.email}
+                for m in self.members
+            ],
+            "lent_books": [
+                {
+                    "book_id": record["book_id"],
+                    "member_id": record["member_id"],
+                    "due_date": record["due_date"].isoformat()
+                }
+                for record in self.lent_books
+            ]
+        }
+        with open("library_data.json", "w") as f:
+            json.dump(data, f)
+    
+    def load_data(self):
+        if os.path.exists("library_data.json"):
+            with open("library_data.json", "r") as f:
+                data = json.load(f)
+                
+                self.books = [
+                    Book(b["book_id"], b["title"], b["author"], b["available"])
+                    for b in data.get("books", [])
+                ]
+                
+                self.members = [
+                    Member(m["member_id"], m["name"], m["email"])
+                    for m in data.get("members", [])
+                ]
+                
+                self.lent_books = [
+                    {
+                        "book_id": record["book_id"],
+                        "member_id": record["member_id"],
+                        "due_date": datetime.fromisoformat(record["due_date"])
+                    }
+                    for record in data.get("lent_books", [])
+                ]
+
+# Factory Method Pattern for Reports
+class Report:
+    """Abstract base class for reports"""
+    def generate(self, library):
+        pass
+
+class BooksReport(Report):
+    """Report for all books in the library"""
+    def generate(self, library):
+        print("\nBooks in Library:")
+        for book in library.books:
+            status = "Available" if book.available else "Lent"
+            print(f"{book.book_id}: {book.title} by {book.author} - {status}")
+
+class MembersReport(Report):
+    """Report for all library members"""
+    def generate(self, library):
+        print("\nLibrary Members:")
+        for member in library.members:
+            print(f"{member.member_id}: {member.name} ({member.email})")
+
+class OverdueBooksReport(Report):
+    """Report for overdue books"""
+    def generate(self, library):
+        print("\nOverdue Books:")
+        current_date = datetime.now()
+        for record in library.lent_books:
+            if record["due_date"] < current_date:
+                book = next((b for b in library.books if b.book_id == record["book_id"]), None)
+                member = next((m for m in library.members if m.member_id == record["member_id"]), None)
+                if book and member:
+                    days_overdue = (current_date - record["due_date"]).days
+                    print(f"{book.title} lent to {member.name}, {days_overdue} days overdue")
+
+class ReportFactory:
+    """Factory class for creating reports"""
+    def create_report(self, report_type):
+        if report_type == "books":
+            return BooksReport()
+        elif report_type == "members":
+            return MembersReport()
+        elif report_type == "overdue":
+            return OverdueBooksReport()
+        else:
+            raise ValueError("Invalid report type")
+
+# Observer Pattern for Notifications
+class LibraryObserver:
+    """Observer interface for library notifications"""
+    def update(self, message):
+        pass
+
+class Member(LibraryObserver):
+    """Library member who can receive notifications"""
+    def __init__(self, member_id, name, email):
+        self.member_id = member_id
+        self.name = name
+        self.email = email
+    
+    def update(self, message):
+        print(f"Notification sent to {self.name} at {self.email}: {message}")
+
+# Book Class
+class Book:
+    """Represents a book in the library"""
+    def __init__(self, book_id, title, author, available=True):
+        self.book_id = book_id
+        self.title = title
+        self.author = author
+        self.available = available
+
+# Library Management System Console Interface
+def run_library_system():
+    """Run the Library Management System console interface"""
+    library = Library()
+    
+    # Add some initial books if library is empty
+    if not library.books:
+        library.add_book(Book(1, "The Great Gatsby", "F. Scott Fitzgerald"))
+        library.add_book(Book(2, "To Kill a Mockingbird", "Harper Lee"))
+        library.add_book(Book(3, "1984", "George Orwell"))
+        library.add_book(Book(4, "Pride and Prejudice", "Jane Austen"))
+        library.add_book(Book(5, "The Hobbit", "J.R.R. Tolkien"))
+    
+    # Add some initial members if library is empty
+    if not library.members:
+        member1 = Member(101, "Alice", "alice@example.com")
+        member2 = Member(102, "Bob", "bob@example.com")
+        library.add_member(member1)
+        library.add_member(member2)
+        
+        # Register members as observers for notifications
+        library.add_observer(member1)
+        library.add_observer(member2)
+    
+    # Console Interface
+    while True:
+        print("\nLibrary Management System")
+        print("1. Lend a book")
+        print("2. Return a book")
+        print("3. Add a new book")
+        print("4. Add a new member")
+        print("5. Generate Report")
+        print("6. Exit")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            book_id = int(input("Enter book ID to lend: "))
+            member_id = int(input("Enter member ID: "))
+            days = int(input("Enter number of days (default 14): ") or 14)
+            library.lend_book(book_id, member_id, days)
+        elif choice == "2":
+            book_id = int(input("Enter book ID to return: "))
+            library.return_book(book_id)
+        elif choice == "3":
+            book_id = int(input("Enter new book ID: "))
+            title = input("Enter book title: ")
+            author = input("Enter book author: ")
+            library.add_book(Book(book_id, title, author))
+            print("Book added successfully")
+        elif choice == "4":
+            member_id = int(input("Enter new member ID: "))
+            name = input("Enter member name: ")
+            email = input("Enter member email: ")
+            member = Member(member_id, name, email)
+            library.add_member(member)
+            library.add_observer(member)
+            print("Member added successfully")
+        elif choice == "5":
+            print("\nReport Types: books, members, overdue")
+            report_type = input("Enter report type: ")
+            try:
+                library.generate_report(report_type)
+            except ValueError as e:
+                print(e)
+        elif choice == "6":
+            print("Exiting...")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+# ==================== MAIN PROGRAM ====================
+
+def main():
+    """Main program that provides a menu to run demonstrations or the library system"""
+    while True:
+        print("\nDesign Patterns & Library Management System")
+        print("1. Run Design Pattern Demonstrations")
+        print("2. Run Library Management System")
+        print("3. Exit")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            pattern_menu()
+        elif choice == "2":
+            run_library_system()
+        elif choice == "3":
+            print("Exiting program...")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+def pattern_menu():
+    """Menu for selecting design pattern demonstrations"""
+    while True:
+        print("\nDesign Pattern Demonstrations")
+        print("1. Behavioral Patterns")
+        print("2. Creational Patterns")
+        print("3. Structural Patterns")
+        print("4. Back to Main Menu")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            behavioral_menu()
+        elif choice == "2":
+            creational_menu()
+        elif choice == "3":
+            structural_menu()
+        elif choice == "4":
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+def behavioral_menu():
+    """Menu for behavioral pattern demonstrations"""
+    while True:
+        print("\nBehavioral Pattern Demonstrations")
+        print("1. Observer Pattern (Weather Monitoring)")
+        print("2. Strategy Pattern (Payment Processing)")
+        print("3. Back to Pattern Menu")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            run_observer_demo()
+        elif choice == "2":
+            run_strategy_demo()
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+def creational_menu():
+    """Menu for creational pattern demonstrations"""
+    while True:
+        print("\nCreational Pattern Demonstrations")
+        print("1. Singleton Pattern (Logger)")
+        print("2. Factory Method Pattern (Document Creation)")
+        print("3. Back to Pattern Menu")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            run_singleton_demo()
+        elif choice == "2":
+            run_factory_demo()
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+def structural_menu():
+    """Menu for structural pattern demonstrations"""
+    while True:
+        print("\nStructural Pattern Demonstrations")
+        print("1. Adapter Pattern (Media Player)")
+        print("2. Decorator Pattern (Coffee Shop)")
+        print("3. Back to Pattern Menu")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            run_adapter_demo()
+        elif choice == "2":
+            run_decorator_demo()
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+if __name__ == "__main__":
+    main()
